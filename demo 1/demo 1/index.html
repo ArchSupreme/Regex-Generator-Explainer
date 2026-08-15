@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RegexLab — AI-powered regex generator, explainer and tester." />
+  <title>RegexLab — AI Regex Generator & Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <div class="brand-icon">.*</div>
+        <div>
+          <div class="brand-name">RegexLab</div>
+          <div class="brand-tag">AI Pattern Studio</div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span> Gemini ready</span>
+        <button class="icon-button" id="themeButton" aria-label="Toggle theme">☼</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">GENERATIVE AI • REGEX • TESTING</div>
+        <h1>Describe the pattern.<br><span>We build the regex.</span></h1>
+        <p class="hero-copy">
+          Turn plain English into a working regular expression, understand every symbol,
+          and test it instantly — all in one clean workspace.
+        </p>
+
+        <div class="example-row">
+          <span>Try:</span>
+          <button class="example-chip" data-example="Match a valid email address">Email address</button>
+          <button class="example-chip" data-example="Find dates in DD/MM/YYYY format">DD/MM/YYYY</button>
+          <button class="example-chip" data-example="Match Canadian postal codes">Postal code</button>
+          <button class="example-chip" data-example="Match a password with at least 8 characters, one uppercase letter, one number, and one special character">Password</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel input-panel">
+          <div class="panel-head">
+            <div>
+              <span class="step">01</span>
+              <h2>Describe your pattern</h2>
+            </div>
+            <span class="panel-meta">Plain English</span>
+          </div>
+
+          <label class="field-label" for="patternDescription">What should the regex match?</label>
+          <div class="textarea-wrap">
+            <textarea id="patternDescription" maxlength="500" placeholder="Example: Match a username containing 3–16 letters, numbers, or underscores..."></textarea>
+            <div class="char-count"><span id="charCount">0</span>/500</div>
+          </div>
+
+          <div class="settings-row">
+            <label class="setting-control">
+              <span>Regex flavor</span>
+              <select id="regexFlavor">
+                <option>JavaScript</option>
+                <option>Python</option>
+                <option>PCRE</option>
+              </select>
+            </label>
+            <label class="setting-control">
+              <span>Match mode</span>
+              <select id="matchMode">
+                <option value="full">Full string</option>
+                <option value="search">Find inside text</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="generate-button" id="generateButton">
+            <span class="sparkle">✦</span>
+            <span>Generate Regex</span>
+            <span class="button-arrow">→</span>
+          </button>
+
+          <p class="validation-message" id="validationMessage"></p>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="panel-head">
+            <div>
+              <span class="step">02</span>
+              <h2>AI result</h2>
+            </div>
+            <div class="output-badges">
+              <span class="mini-badge">Structured output</span>
+              <span class="mini-badge success">Validated</span>
+            </div>
+          </div>
+
+          <div id="emptyState" class="empty-state">
+            <div class="empty-code">
+              <span>/</span><span class="pulse-token">...</span><span>/g</span>
+            </div>
+            <h3>Your regex will appear here</h3>
+            <p>Enter a description and let Gemini translate your intent into a pattern.</p>
+          </div>
+
+          <div id="resultState" class="result-state hidden">
+            <div class="regex-card">
+              <div class="regex-card-top">
+                <div>
+                  <span class="tiny-label">GENERATED REGEX</span>
+                  <div class="regex-value" id="regexValue">^[^\s@]+@[^\s@]+\.[^\s@]+$</div>
+                </div>
+                <button class="copy-button" id="copyButton">Copy</button>
+              </div>
+              <div class="confidence-row">
+                <span class="confidence-label">AI output received</span>
+                <span class="confidence-value">Ready to test</span>
+              </div>
+            </div>
+
+            <div class="explanation-card">
+              <div class="section-title-row">
+                <h3>How it works</h3>
+                <span class="mini-badge">Plain English</span>
+              </div>
+              <div id="explanationList" class="explanation-list"></div>
+            </div>
+
+            <div class="note-card">
+              <span class="note-icon">i</span>
+              <p id="aiNote">AI-generated patterns can have edge cases. Test your regex with realistic data before using it in production.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tester-section">
+        <div class="tester-header">
+          <div>
+            <span class="step">03</span>
+            <h2>Test the regex</h2>
+            <p>Add sample strings and verify the generated pattern instead of trusting the AI blindly.</p>
+          </div>
+          <button class="secondary-button" id="addTestButton">+ Add test string</button>
+        </div>
+
+        <div class="test-card">
+          <div class="test-table-head">
+            <span>TEST STRING</span>
+            <span>EXPECTED</span>
+            <span>RESULT</span>
+            <span></span>
+          </div>
+
+          <div id="testRows"></div>
+
+          <div class="test-footer">
+            <div class="score-wrap">
+              <div class="score-ring" id="scoreRing">0/0</div>
+              <div>
+                <strong id="scoreText">No tests yet</strong>
+                <span>Run tests after generating a regex.</span>
+              </div>
+            </div>
+            <button class="run-button" id="runTestsButton">▶ Run tests</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="flow-section">
+        <div class="flow-copy">
+          <div class="eyebrow">HOW THE PROJECT WORKS</div>
+          <h2>A simple, focused Generative AI workflow.</h2>
+          <p>
+            The interface is designed around your assignment requirements: user input, Generative AI API,
+            generated response, clear output, validation, error handling, and meaningful test cases.
+          </p>
+        </div>
+
+        <div class="flow-grid">
+          <div class="flow-card"><span>1</span><strong>Describe</strong><p>User explains the pattern in plain English.</p></div>
+          <div class="flow-line"></div>
+          <div class="flow-card"><span>2</span><strong>Generate</strong><p>Gemini returns regex + explanation.</p></div>
+          <div class="flow-line"></div>
+          <div class="flow-card"><span>3</span><strong>Verify</strong><p>App runs the regex against test strings.</p></div>
+          <div class="flow-line"></div>
+          <div class="flow-card"><span>4</span><strong>Learn</strong><p>User sees exactly what each section does.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-brand"><span class="brand-icon small">.*</span> RegexLab</div>
+      <p>Built for a Generative AI API project • Frontend prototype</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
